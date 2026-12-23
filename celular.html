@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BartOne - enviar lista</title>
+<style>body{font-family:sans-serif;background:#0b0a12;color:#fff;margin:0 auto;padding:20px;max-width:420px}input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font-size:16px;border-radius:10px;border:0}button{background:#ffd90f;color:#111;font-weight:700}</style></head><body>
+<h2>BartOne</h2>
+<input id="h" placeholder="Servidor (http://servidor:porta)" autocapitalize="off"><input id="u" placeholder="Usuário" autocapitalize="off"><input id="p" type="password" placeholder="Senha">
+<button id="x">Enviar Xtream</button>
+<input id="m" placeholder="ou link M3U (http://...)" autocapitalize="off"><button id="l">Enviar link</button>
+<p id="s"></p>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},t=location.hash.slice(1);
+function say(m){$('s').textContent=m}
+function send(body){
+  if(!/^bart[a-z0-9]{20}$/.test(t)){say('Abra esta página pelo QR code da TV.');return}
+  say('Enviando...');
+  fetch('https://ntfy.sh/'+t+'?cache=no',{method:'POST',body:body}).then(function(r){say(r.ok?'Enviado. Confira a TV.':'Falhou: erro '+r.status)}).catch(function(){say('Sem conexão. Tente de novo.')});
+}
+$('x').onclick=function(){var h=$('h').value.trim(),u=$('u').value.trim(),p=$('p').value.trim();if(!h||!u||!p){say('Preencha os três campos.');return}send(JSON.stringify({h:h,u:u,p:p}))};
+$('l').onclick=function(){var m=$('m').value.trim();if(!/^https?:\/\/\S+$/i.test(m)){say('Link inválido.');return}send(m)};
+})();
+</script></body></html>
