@@ -12,7 +12,10 @@ function say(m){$('s').textContent=m}
 function send(body){
   if(!/^bart[a-z0-9]{20}$/.test(t)){say('Abra esta página pelo QR code da TV.');return}
   say('Enviando...');
-  fetch('https://ntfy.sh/'+t+'?cache=no',{method:'POST',body:body}).then(function(r){say(r.ok?'Enviado. Confira a TV.':'Falhou: erro '+r.status)}).catch(function(){say('Sem conexão. Tente de novo.')});
+  var url='https://ntfy.sh/'+t;
+  fetch(url,{method:'POST',body:body}).then(function(r){say(r.ok?'Enviado. Confira a TV.':'Falhou: erro '+r.status)}).catch(function(e){
+    fetch(url,{method:'POST',body:body,mode:'no-cors'}).then(function(){say('Enviado sem confirmação. Confira a TV.')}).catch(function(e2){say('Falha no envio: '+(e2&&e2.message||e&&e.message||'desconhecida'))});
+  });
 }
 $('x').onclick=function(){var h=$('h').value.trim(),u=$('u').value.trim(),p=$('p').value.trim();if(!h||!u||!p){say('Preencha os três campos.');return}send(JSON.stringify({h:h,u:u,p:p}))};
 $('l').onclick=function(){var m=$('m').value.trim();if(!/^https?:\/\/\S+$/i.test(m)){say('Link inválido.');return}send(m)};
