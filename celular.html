@@ -1,19 +1,35 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BartOne - enviar lista</title>
-<style>body{font-family:sans-serif;background:#0b0a12;color:#fff;margin:0 auto;padding:20px;max-width:420px}input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font-size:16px;border-radius:10px;border:0}button{background:#ffd90f;color:#111;font-weight:700}</style></head><body>
+<style>body{font-family:sans-serif;background:#0b0a12;color:#fff;margin:0 auto;padding:20px;max-width:420px}input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font-size:16px;border-radius:10px;border:0}button{background:#ffd90f;color:#111;font-weight:700}textarea{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font-size:14px;border-radius:10px;border:0}a{color:#ffd90f;font-weight:700}#alt{display:none}</style></head><body>
 <h2>BartOne</h2>
 <input id="h" placeholder="Servidor (http://servidor:porta)" autocapitalize="off"><input id="u" placeholder="Usuário" autocapitalize="off"><input id="p" type="password" placeholder="Senha">
 <button id="x">Enviar Xtream</button>
 <input id="m" placeholder="ou link M3U (http://...)" autocapitalize="off"><button id="l">Enviar link</button>
 <p id="s"></p>
+<div id="alt"><textarea id="c" rows="4" readonly></textarea><button id="cp">Copiar mensagem</button><p><a id="n" target="_blank" rel="noopener">Abrir o ntfy.sh para colar e publicar</a></p></div>
 <script>
 (function(){
+/* cole aqui o endereco do seu intermediario (https://...workers.dev). Vazio = copiar e colar no ntfy.sh */
+var SERVIDOR='';
 var $=function(i){return document.getElementById(i)},t=location.hash.slice(1);
 function say(m){$('s').textContent=m}
 function send(body){
   if(!/^bart[a-z0-9]{20}$/.test(t)){say('Abra esta página pelo QR code da TV.');return}
+  if(!SERVIDOR){manual(body);return}
   say('Enviando...');
-  location.href='https://ntfy.sh/'+t+'/publish?message='+encodeURIComponent(body);
+  fetch(SERVIDOR.replace(/\/+$/,'')+'/'+t,{method:'POST',headers:{'Content-Type':'text/plain'},body:body}).then(function(r){
+    if(r.ok){say('Enviado. Confira a TV.');$('p').value='';return}
+    manual(body);say('O envio falhou (erro '+r.status+'). Use a opção abaixo.');
+  }).catch(function(){manual(body);say('Sem resposta do servidor. Use a opção abaixo.')});
 }
+function manual(body){
+  $('c').value=body;$('n').href='https://ntfy.sh/'+t;$('alt').style.display='block';
+  say('Copie a mensagem, abra o ntfy.sh, cole no campo de mensagem e publique.');
+}
+$('cp').onclick=function(){
+  var c=$('c');
+  function velho(){c.focus();c.select();c.setSelectionRange(0,c.value.length);say(document.execCommand('copy')?'Copiado.':'Segure o texto e toque em Copiar.')}
+  if(navigator.clipboard)navigator.clipboard.writeText(c.value).then(function(){say('Copiado.')},velho);else velho();
+};
 $('x').onclick=function(){var h=$('h').value.trim(),u=$('u').value.trim(),p=$('p').value.trim();if(!h||!u||!p){say('Preencha os três campos.');return}send(JSON.stringify({h:h,u:u,p:p}))};
 $('l').onclick=function(){var m=$('m').value.trim();if(!/^https?:\/\/\S+$/i.test(m)){say('Link inválido.');return}send(m)};
 })();
